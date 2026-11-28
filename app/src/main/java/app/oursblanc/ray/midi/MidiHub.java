@@ -52,7 +52,7 @@ public final class MidiHub implements RtpMidiSession.Callback {
         }
         WifiManager wm = (WifiManager) ctx.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         if (wm != null) {
-            wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ob-midi");
+            wifiLock = wm.createWifiLock(Build.VERSION.SDK_INT >= 12 ? 3 /* WIFI_MODE_FULL_HIGH_PERF */ : WifiManager.WIFI_MODE_FULL, "ob-midi");
             wifiLock.setReferenceCounted(false);
         }
         Thread sender = new Thread(new Runnable() { public void run() {

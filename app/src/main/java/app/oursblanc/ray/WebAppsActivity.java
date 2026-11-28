@@ -61,10 +61,16 @@ public class WebAppsActivity extends BaseActivity {
         String found = installedBrowser();
         col.addView(Ui.groupOf(this, ffRow,
                 Ui.row(this, "Firefox", found != null ? "Installed" : "Not installed", false, null)));
-        col.addView(Ui.footer(this,
-                "The built-in Android 4.4 web view can't run modern JavaScript or Web Audio, so most apps "
-                        + "stay silent there. Install Firefox 68 ESR (the last version for Android 4.x) "
-                        + "for sound. On 512 MB of RAM, close other web apps before opening a new one."));
+        col.addView(Ui.footer(this, firefoxHint()));
+    }
+
+    /** Firefox 47 is the last release for Android 2.3, Firefox 68 the last for 4.1–4.4. */
+    static String firefoxHint() {
+        String ff = android.os.Build.VERSION.SDK_INT >= 16 ? "Firefox 68" : "Firefox 47";
+        return "The built-in web view on this Android version can't run modern JavaScript or Web Audio, "
+                + "so most apps stay silent there. " + ff + " (the last version for this Android) has Web Audio; "
+                + "apps that use very recent JavaScript may still not load. With 512 MB of RAM, close "
+                + "other web apps before opening a new one.";
     }
 
     private String installedBrowser() {

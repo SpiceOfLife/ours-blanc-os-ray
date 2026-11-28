@@ -79,10 +79,15 @@ Flash a newer `ours-blanc-os-ray-*.zip` from recovery. No wipe is needed. Settin
 
 ## Lite mode (bootloader stays locked)
 
-The app also runs on the stock Android 4.0.4 firmware:
+docomo's SO-03C reports "Bootloader unlock allowed: No" and never received Android 4.0, so it stays on Android 2.3. The app runs there too (Android 2.3.3 and later), as well as on the stock 4.0.4 firmware:
+
+1. On the phone: *Settings → Applications → Unknown sources* on, and *Development → USB debugging* on.
+2. On the Mac:
 
 ```sh
 adb install ours-blanc-ray-<version>.apk
 ```
 
-Press **Home**, choose **ours blanc → Always**. You get the instruments, MIDI and web apps, but the stock apps stay installed and the system tuning isn't applied.
+3. Press **Home**, tick *Use by default for this action*, and choose **ours blanc**.
+
+You get the synth, drums, metronome and Wi-Fi MIDI. The stock apps stay installed and the system tuning isn't applied. On Android 4.0 you can hide stock apps with *Settings → Apps → Disable*; Android 2.3 has no such option. For web apps on Android 2.3, Firefox 47 (the last release for 2.3) is the only browser with Web Audio, and apps that use very recent JavaScript may still not load. Long-press **Settings** on the home screen to get back to the Android settings.

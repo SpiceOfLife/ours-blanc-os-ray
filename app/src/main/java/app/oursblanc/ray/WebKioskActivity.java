@@ -50,7 +50,8 @@ public class WebKioskActivity extends BaseActivity {
         });
         root.addView(web, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
 
-        banner = Ui.text(this, "This web view has no Web Audio. Install Firefox 68 ESR for sound (Web Apps › Browser).",
+        banner = Ui.text(this, "This web view has no Web Audio. Install " + (Build.VERSION.SDK_INT >= 16 ? "Firefox 68" : "Firefox 47")
+                        + " for sound (Web Apps › Browser).",
                 13, Theme.LABEL, false);
         banner.setPadding(Theme.dp(14), Theme.dp(10), Theme.dp(14), Theme.dp(10));
         Ui.setBg(banner, Ui.rounded(Theme.alpha(Theme.ORANGE, 0.92f), 12));

@@ -8,13 +8,13 @@ android {
 
     defaultConfig {
         applicationId "app.oursblanc.ray"
-        // 15 = Android 4.0.4 (stock Xperia ray firmware) so the shell also runs
-        // as a plain launcher app when the bootloader cannot be unlocked.
-        minSdk 15
+        // 10 = Android 2.3.3+: docomo SO-03C never got Android 4.0 and its bootloader
+        // cannot be unlocked, so the shell must also run as a plain launcher on 2.3.
+        minSdk 10
         //noinspection ExpiredTargetSdkVersion — this targets a 2011 device running Android 4.4
         targetSdk 19
-        versionCode 1
-        versionName "0.1.0"
+        versionCode 2
+        versionName "0.1.1"
     }
 
     // Release signing key comes from the environment (GitHub Secrets in CI):
