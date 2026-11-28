@@ -1,0 +1,55 @@
+#!/system/bin/sh
+# ours blanc OS — boot-time tuning for low-latency audio on the Xperia ray (MSM8255, 512 MB).
+# Run by CyanogenMod's sysinit at boot.
+
+LOG=/data/local/tmp/oursblanc-boot.log
+echo "ours blanc boot tuning $(date)" > $LOG
+
+# --- CPU: interactive governor with a raised floor so audio never waits for clock-up
+CPU=/sys/devices/system/cpu/cpu0/cpufreq
+if [ -d $CPU ]; then
+  if grep -q interactive $CPU/scaling_available_governors 2>/dev/null; then
+    echo interactive > $CPU/scaling_governor
+  else
+    echo ondemand > $CPU/scaling_governor
+  fi
+  FREQS=$(cat $CPU/scaling_available_frequencies 2>/dev/null)
+  if [ -n "$FREQS" ]; then
+    set -- $FREQS
+    N=$#
+    MID=$(( (N + 1) / 2 ))
+    i=0; FLOOR=""
+    for f in $FREQS; do i=$((i+1)); [ $i -eq $MID ] && FLOOR=$f; done
+    [ -n "$FLOOR" ] && echo $FLOOR > $CPU/scaling_min_freq
+    echo "cpu floor $FLOOR (of: $FREQS)" >> $LOG
+  fi
+fi
+
+# --- I/O: deadline scheduler on the SD card, small read-ahead
+for q in /sys/block/mmcblk*/queue; do
+  [ -f $q/scheduler ] && echo deadline > $q/scheduler
+  [ -f $q/read_ahead_kb ] && echo 512 > $q/read_ahead_kb
+done
+
+# --- VM: keep the foreground app and audio resident
+echo 40 > /proc/sys/vm/swappiness 2>/dev/null
+echo 4096 > /proc/sys/vm/min_free_kbytes 2>/dev/null
+
+# --- System settings once Android is up
+(
+  n=0
+  while [ "$(getprop sys.boot_completed)" != "1" ] && [ $n -lt 120 ]; do sleep 2; n=$((n+1)); done
+  sleep 5
+  settings put global window_animation_scale 0
+  settings put global transition_animation_scale 0
+  settings put global animator_duration_scale 0
+  settings put system sound_effects_enabled 0
+  settings put system haptic_feedback_enabled 0
+  settings put system screen_off_timeout 600000
+  settings put global stay_on_while_plugged_in 3
+  settings put global auto_time 1
+  # Give the ours blanc shell (audio engine) top priority
+  PID=$(pidof app.oursblanc.ray)
+  [ -n "$PID" ] && echo -17 > /proc/$PID/oom_adj 2>/dev/null
+  echo "settings applied" >> $LOG
+) &

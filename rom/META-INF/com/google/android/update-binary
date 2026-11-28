@@ -1,0 +1,83 @@
+#!/sbin/sh
+# ours blanc OS for Xperia ray — recovery installer.
+# Applies the music-only layer on top of LegacyXperia CM11 (Android 4.4).
+# Re-flashing LegacyXperia CM11 itself restores the stock CM11 system.
+
+OUTFD=/proc/self/fd/$2
+ZIP="$3"
+
+ui_print() {
+  echo "ui_print $1" > "$OUTFD"
+  echo "ui_print" > "$OUTFD"
+}
+abort() {
+  ui_print "! $1"
+  umount /system 2>/dev/null
+  exit 1
+}
+
+ui_print " "
+ui_print "  ours blanc OS"
+ui_print "  music-only Android for Xperia ray"
+ui_print " "
+
+mount /system 2>/dev/null || mount -o rw /system 2>/dev/null
+[ -f /system/build.prop ] || abort "Could not mount /system."
+
+# --- checks ------------------------------------------------------------------
+DEVICE=$(grep -m1 '^ro.product.device=' /system/build.prop | cut -d= -f2)
+SDK=$(grep -m1 '^ro.build.version.sdk=' /system/build.prop | cut -d= -f2)
+ui_print "Device: $DEVICE  /  API level: $SDK"
+case "$DEVICE" in
+  urushi|ST18i|ST18a|SO-03C) ;;
+  *) abort "This package is only for the Xperia ray (urushi)." ;;
+esac
+[ "$SDK" = "19" ] || abort "Install LegacyXperia CM11 (Android 4.4) first."
+
+# --- remove non-music apps ----------------------------------------------------
+ui_print "Removing non-music apps..."
+cd /tmp && rm -f remove.list
+unzip -o "$ZIP" 'system/etc/ours-blanc/remove.list' -d /tmp >/dev/null
+LIST=/tmp/system/etc/ours-blanc/remove.list
+REMOVED=0
+if [ -f "$LIST" ]; then
+  while read -r name; do
+    case "$name" in ''|\#*) continue ;; esac
+    for dir in /system/app /system/priv-app; do
+      for f in "$dir/$name.apk" "$dir/$name.odex" "$dir/$name"; do
+        if [ -e "$f" ]; then rm -rf "$f"; REMOVED=$((REMOVED+1)); fi
+      done
+    done
+  done < "$LIST"
+fi
+ui_print "  removed $REMOVED files"
+
+# --- install ours blanc system files -----------------------------------------
+ui_print "Installing ours blanc shell, boot animation, tuning..."
+unzip -o "$ZIP" 'system/*' -d / >/dev/null || abort "Extraction failed (is /system full?)."
+
+chmod 0644 /system/priv-app/OursBlancRay.apk
+chmod 0755 /system/etc/init.d/90oursblanc
+chmod 0644 /system/media/bootanimation.zip
+chmod 0644 /system/etc/security/cacerts/*
+chmod 0644 /system/etc/ours-blanc/*
+
+# --- build.prop (idempotent block between markers) ----------------------------
+ui_print "Updating build.prop..."
+unzip -o "$ZIP" 'build.prop.append' -d /tmp >/dev/null
+if [ -f /tmp/build.prop.append ]; then
+  sed -i '/^# >>> ours blanc OS/,/^# <<< ours blanc OS/d' /system/build.prop
+  # drop keys we are about to set so ours win
+  for key in $(grep -v '^#' /tmp/build.prop.append | grep '=' | cut -d= -f1); do
+    sed -i "/^$key=/d" /system/build.prop
+  done
+  cat /tmp/build.prop.append >> /system/build.prop
+  chmod 0644 /system/build.prop
+fi
+
+sync
+umount /system 2>/dev/null
+ui_print " "
+ui_print "Done. Wipe cache + Dalvik cache, then reboot."
+ui_print " "
+exit 0

@@ -1,0 +1,56 @@
+# Apps removed from LegacyXperia CM11 to leave a music-only device.
+# Names match files in /system/app or /system/priv-app (".apk" added by the installer).
+# Providers, keyboard, Settings, SystemUI, Bluetooth and the package installer are kept.
+
+# Launchers (ours blanc becomes the only home screen)
+Trebuchet
+Launcher3
+# Phone & messaging
+Dialer
+InCallUI
+Mms
+Contacts
+VoiceDialer
+VoicePlus
+CellBroadcastReceiver
+# Productivity / media apps not used for music
+Browser
+Gello
+Calendar
+Email
+Exchange2
+Gallery2
+Camera2
+Snap
+DeskClock
+Calculator
+Apollo
+Eleven
+VideoEditor
+Screencast
+QuickSearchBox
+PrintSpooler
+CMFileManager
+CMUpdater
+CMAccount
+WhisperPush
+LockClock
+ThemeChooser
+ThemeManager
+Term
+Development
+DSPManager
+# Wallpapers & dreams
+LiveWallpapers
+LiveWallpapersPicker
+Galaxy4
+HoloSpiralWallpaper
+MagicSmokeWallpapers
+NoiseField
+PhaseBeam
+VisualizationWallpapers
+BasicDreams
+PhotoTable
+PhotoPhase
+# Text-to-speech
+PicoTts

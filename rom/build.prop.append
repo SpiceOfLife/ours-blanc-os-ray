@@ -1,0 +1,15 @@
+# >>> ours blanc OS
+ro.oursblanc.version=0.1.0
+# KitKat low-RAM mode: smaller caches and fewer background processes on 512 MB
+ro.config.low_ram=true
+persist.sys.purgeable_assets=1
+# English as the base language
+persist.sys.language=en
+persist.sys.country=US
+# No phone-style sounds on a music device
+ro.config.ringtone=
+ro.config.notification_sound=
+ro.config.alarm_alert=
+# Fewer Wi-Fi scans → fewer CPU spikes while playing
+wifi.supplicant_scan_interval=180
+# <<< ours blanc OS
