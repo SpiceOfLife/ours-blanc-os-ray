@@ -60,7 +60,7 @@ jobs:
           cp out-ours-blanc-ray.apk "dist/ours-blanc-ray-${{ steps.v.outputs.version }}.apk"
           cp out/*.zip dist/
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: ours-blanc-os-ray-${{ steps.v.outputs.version }}
           path: dist/*
